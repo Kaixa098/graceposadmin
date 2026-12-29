@@ -97,7 +97,19 @@
         </div>
         <div class="field">
           <label>Harga (Rp)</label>
-          <input type="number" id="fieldPrice" placeholder="22000" min="0" />
+          <input type="number" id="fieldPrice" placeholder="25000" min="0" />
+        </div>
+        <div class="field">
+          <label>Foto Menu (Upload dari Perangkat atau Link URL)</label>
+          <div class="photo-box">
+            <img id="fieldPhotoPreview" alt="Preview foto menu" style="display:none;" />
+            <div id="fieldPhotoPlaceholder" class="photo-placeholder">Belum ada foto</div>
+            <div class="photo-controls">
+              <input type="file" id="fieldPhotoFile" accept="image/*" />
+              <input type="text" id="fieldPhotoUrl" placeholder="Atau tempel URL gambar (https://...)" />
+              <button type="button" class="btn-ghost" id="btnRemovePhoto" style="padding:5px 10px; font-size:12px;">Hapus Foto</button>
+            </div>
+          </div>
         </div>
         <div class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
           <label style="margin:0;">Stok Tersedia di Kasir</label>

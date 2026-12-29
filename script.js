@@ -85,6 +85,7 @@ let selectedSub = null;
 let showDupesOnly = false;
 let isClearing = false;
 let unsubscribeProducts = null;
+let currentImageBase64 = "";
 
 const norm = (s) => (s || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
 const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
@@ -112,6 +113,87 @@ function toStoredCategory(group, sub) {
   if (clean === "BASO / PANGSIT REBUS") return "BASO & PANGSIT REBUS";
   return clean;
 }
+
+function resolveImageSrc(item) {
+  if (item && typeof item.imageBase64 === "string" && item.imageBase64.startsWith("data:image/")) {
+    return item.imageBase64;
+  }
+  const url = item ? (item.imageUrl || item.image || "").toString().trim() : "";
+  return url;
+}
+
+function compressFileToBase64(file, maxSize = 600, quality = 0.72) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file gambar"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Format gambar tidak valid"));
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > height && width > maxSize) {
+          height = Math.round((height * maxSize) / width);
+          width = maxSize;
+        } else if (height >= width && height > maxSize) {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function updatePhotoPreview() {
+  const preview = document.getElementById("fieldPhotoPreview");
+  const placeholder = document.getElementById("fieldPhotoPlaceholder");
+  const urlInput = document.getElementById("fieldPhotoUrl").value.trim();
+  const src = currentImageBase64 || urlInput;
+
+  if (src) {
+    preview.src = src;
+    preview.style.display = "block";
+    placeholder.style.display = "none";
+  } else {
+    preview.removeAttribute("src");
+    preview.style.display = "none";
+    placeholder.style.display = "flex";
+  }
+}
+
+document.getElementById("fieldPhotoFile").onchange = async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    currentImageBase64 = await compressFileToBase64(file);
+    document.getElementById("fieldPhotoUrl").value = "";
+    updatePhotoPreview();
+    toast("Foto siap disimpan.", "#16a34a");
+  } catch (err) {
+    toast(err.message, "#ef4444");
+  }
+};
+
+document.getElementById("fieldPhotoUrl").oninput = () => {
+  if (document.getElementById("fieldPhotoUrl").value.trim()) {
+    currentImageBase64 = "";
+  }
+  updatePhotoPreview();
+};
+
+document.getElementById("btnRemovePhoto").onclick = () => {
+  currentImageBase64 = "";
+  document.getElementById("fieldPhotoFile").value = "";
+  document.getElementById("fieldPhotoUrl").value = "";
+  updatePhotoPreview();
+};
 
 function toast(msg, color = "#1e293b") {
   const el = document.getElementById("toast");
@@ -214,9 +296,11 @@ function renderTable() {
     const avail = p.isAvailable !== false;
     const sub = resolveSub(p);
     const isDupe = dupeIds.has(p.id);
+    const imgSrc = resolveImageSrc(p);
     return `
       <tr class="${avail ? "" : "habis"}">
         <td>
+          ${imgSrc ? `<img class="thumb-img" src="${imgSrc}" alt="${p.name || ""}" />` : ""}
           <span class="menu-name" style="font-weight:700;">${p.name || "-"}</span>
           ${!avail ? `<span class="badge badge-habis">HABIS</span>` : ""}
           ${isDupe ? `<span class="badge badge-dupe">DUPE</span>` : ""}
@@ -334,6 +418,14 @@ function openModal(item = null) {
   populateSubs(grp, item ? resolveSub(item) : (selectedSub || ""));
   document.getElementById("fieldName").value = item ? (item.name || "") : "";
   document.getElementById("fieldPrice").value = item ? (item.price || 0) : "";
+
+  const existingUrl = item ? (item.imageUrl || item.image || "").toString() : "";
+  const existingBase64 = item && typeof item.imageBase64 === "string" ? item.imageBase64 : "";
+  currentImageBase64 = existingBase64;
+  document.getElementById("fieldPhotoFile").value = "";
+  document.getElementById("fieldPhotoUrl").value = existingBase64 ? "" : existingUrl;
+  updatePhotoPreview();
+
   document.getElementById("fieldAvailable").checked = item ? (item.isAvailable !== false) : true;
   modal.classList.add("open");
 }
@@ -354,6 +446,7 @@ document.getElementById("btnSave").onclick = async () => {
   const subCategory = fieldSub.value;
   const name = document.getElementById("fieldName").value.trim();
   const price = Number(document.getElementById("fieldPrice").value);
+  const imageUrl = document.getElementById("fieldPhotoUrl").value.trim();
   const isAvailable = document.getElementById("fieldAvailable").checked;
 
   if (!name || !price || price <= 0) {
@@ -367,6 +460,8 @@ document.getElementById("btnSave").onclick = async () => {
     group,
     subCategory,
     category: toStoredCategory(group, subCategory),
+    imageUrl,
+    imageBase64: imageUrl ? "" : currentImageBase64,
     isAvailable,
     updatedBy: "Admin Web",
     updatedAt: serverTimestamp()
