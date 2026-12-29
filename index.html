@@ -20,6 +20,59 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
+    /* PIN Overlay */
+    #pinOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .pin-card {
+      background: #fff;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 16px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+    .pin-card h2 { margin: 0 0 6px; font-size: 19px; color: var(--text); }
+    .pin-card p { margin: 0 0 18px; font-size: 13px; color: var(--muted); }
+    #pinInput {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-align: center;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    #pinInput:focus { outline: none; border-color: var(--blue); }
+    #pinError {
+      min-height: 18px;
+      font-size: 12px;
+      color: var(--red);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    #pinSubmit {
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 10px;
+    }
+
+    #adminApp { display: none; }
+
     header {
       background: var(--blue);
       color: #fff;
@@ -173,87 +226,108 @@
 </head>
 <body>
 
-  <header>
-    <div>
-      <h1>Kelola Menu & Stok • Bubur GRace</h1>
-      <small id="statusText">Menghubungkan ke Firestore...</small>
-    </div>
-    <div class="header-actions">
-      <button class="btn-danger" id="btnClearAll">Hapus Semua Menu</button>
-      <button class="btn-warn" id="btnToggleDupe">Cek Duplikat (0)</button>
-      <button class="btn-primary" id="btnAdd">+ Tambah Menu</button>
-    </div>
-  </header>
-
-  <div class="controls">
-    <div class="row-wrap" id="groupTabs"></div>
-    <div class="row-wrap" id="subChips"></div>
-    <div class="row-wrap">
-      <input type="text" id="searchInput" placeholder="Cari nama menu atau sub-kategori..." />
-      <select id="statusFilter">
-        <option value="all">Semua Stok</option>
-        <option value="available">Tersedia</option>
-        <option value="out_of_stock">Habis</option>
-      </select>
+  <!-- Layar Kunci PIN -->
+  <div id="pinOverlay">
+    <div class="pin-card">
+      <h2>PIN Admin Bubur GRace</h2>
+      <p>Masukkan PIN untuk membuka Kelola Menu & Stok</p>
+      <input
+        type="password"
+        id="pinInput"
+        maxlength="20"
+        placeholder="Masukkan PIN"
+        autocomplete="off"
+      />
+      <div id="pinError"></div>
+      <button type="button" id="pinSubmit">Masuk</button>
     </div>
   </div>
 
-  <div class="container">
-    <div class="card">
-      <div class="card-head">
-        <span id="tableTitle">Memuat...</span>
-        <span id="itemCount" style="color: var(--muted); font-size: 12px;">0 item</span>
+  <!-- Aplikasi Utama -->
+  <div id="adminApp">
+    <header>
+      <div>
+        <h1>Kelola Menu & Stok • Bubur GRace</h1>
+        <small id="statusText">Menghubungkan ke Firestore...</small>
       </div>
-      <div style="overflow-x: auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Nama Menu</th>
-              <th>Sub-Kategori</th>
-              <th style="text-align:right;">Harga</th>
-              <th style="text-align:center;">Stok</th>
-              <th style="text-align:center;">Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="menuBody">
-            <tr><td colspan="5" style="text-align:center; padding:30px; color:var(--muted);">Memuat data dari Firestore...</td></tr>
-          </tbody>
-        </table>
+      <div class="header-actions">
+        <button class="btn-ghost" id="btnLock">Kunci PIN</button>
+        <button class="btn-danger" id="btnClearAll">Hapus Semua Menu</button>
+        <button class="btn-warn" id="btnToggleDupe">Cek Duplikat (0)</button>
+        <button class="btn-primary" id="btnAdd">+ Tambah Menu</button>
+      </div>
+    </header>
+
+    <div class="controls">
+      <div class="row-wrap" id="groupTabs"></div>
+      <div class="row-wrap" id="subChips"></div>
+      <div class="row-wrap">
+        <input type="text" id="searchInput" placeholder="Cari nama menu atau sub-kategori..." />
+        <select id="statusFilter">
+          <option value="all">Semua Stok</option>
+          <option value="available">Tersedia</option>
+          <option value="out_of_stock">Habis</option>
+        </select>
       </div>
     </div>
-  </div>
 
-  <!-- Modal Tambah / Edit -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <h2 id="modalTitle">Tambah Menu Baru</h2>
-      <input type="hidden" id="editDocId" />
-      <div class="field">
-        <label>Kelompok Utama</label>
-        <select id="fieldGroup"></select>
+    <div class="container">
+      <div class="card">
+        <div class="card-head">
+          <span id="tableTitle">Memuat...</span>
+          <span id="itemCount" style="color: var(--muted); font-size: 12px;">0 item</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Menu</th>
+                <th>Sub-Kategori</th>
+                <th style="text-align:right;">Harga</th>
+                <th style="text-align:center;">Stok</th>
+                <th style="text-align:center;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="menuBody">
+              <tr><td colspan="5" style="text-align:center; padding:30px; color:var(--muted);">Memuat data dari Firestore...</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
-      <div class="field">
-        <label>Sub-Kategori</label>
-        <select id="fieldSub"></select>
-      </div>
-      <div class="field">
-        <label>Nama Menu</label>
-        <input type="text" id="fieldName" placeholder="Contoh: Bubur Ayam Biasa" />
-      </div>
-      <div class="field">
-        <label>Harga (Rp)</label>
-        <input type="number" id="fieldPrice" placeholder="22000" min="0" />
-      </div>
-      <div class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
-        <label style="margin:0;">Stok Tersedia di Kasir</label>
-        <label class="switch">
-          <input type="checkbox" id="fieldAvailable" checked />
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-ghost" id="btnCancel">Batal</button>
-        <button class="btn-blue" id="btnSave">Simpan</button>
+    </div>
+
+    <!-- Modal Tambah / Edit -->
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal">
+        <h2 id="modalTitle">Tambah Menu Baru</h2>
+        <input type="hidden" id="editDocId" />
+        <div class="field">
+          <label>Kelompok Utama</label>
+          <select id="fieldGroup"></select>
+        </div>
+        <div class="field">
+          <label>Sub-Kategori</label>
+          <select id="fieldSub"></select>
+        </div>
+        <div class="field">
+          <label>Nama Menu</label>
+          <input type="text" id="fieldName" placeholder="Contoh: Bubur Ayam Biasa" />
+        </div>
+        <div class="field">
+          <label>Harga (Rp)</label>
+          <input type="number" id="fieldPrice" placeholder="22000" min="0" />
+        </div>
+        <div class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
+          <label style="margin:0;">Stok Tersedia di Kasir</label>
+          <label class="switch">
+            <input type="checkbox" id="fieldAvailable" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-ghost" id="btnCancel">Batal</button>
+          <button class="btn-blue" id="btnSave">Simpan</button>
+        </div>
       </div>
     </div>
   </div>
@@ -266,6 +340,49 @@
       getFirestore, collection, getDocs, onSnapshot, addDoc, updateDoc, deleteDoc,
       doc, writeBatch, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_PIN = "bubur123";
+    const PIN_SESSION_KEY = "grace_admin_unlocked";
+
+    const pinOverlay = document.getElementById("pinOverlay");
+    const adminApp = document.getElementById("adminApp");
+    const pinInput = document.getElementById("pinInput");
+    const pinError = document.getElementById("pinError");
+    const pinSubmit = document.getElementById("pinSubmit");
+    const btnLock = document.getElementById("btnLock");
+
+    function unlockAdmin() {
+      sessionStorage.setItem(PIN_SESSION_KEY, "1");
+      pinOverlay.style.display = "none";
+      adminApp.style.display = "block";
+      pinError.textContent = "";
+      pinInput.value = "";
+      startFirestoreListener();
+    }
+
+    function lockAdmin() {
+      sessionStorage.removeItem(PIN_SESSION_KEY);
+      adminApp.style.display = "none";
+      pinOverlay.style.display = "flex";
+      pinError.textContent = "";
+      pinInput.value = "";
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    function checkPin() {
+      if (pinInput.value === ADMIN_PIN) {
+        unlockAdmin();
+      } else {
+        pinError.textContent = "PIN salah. Coba lagi.";
+        pinInput.select();
+      }
+    }
+
+    pinSubmit.onclick = checkPin;
+    pinInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPin();
+    });
+    btnLock.onclick = lockAdmin;
 
     const firebaseConfig = {
       apiKey: "AIzaSyDFDyy2hJlIfMCTPJSJpKeBss-UVM7xhHY",
@@ -304,6 +421,7 @@
     let selectedSub = null;
     let showDupesOnly = false;
     let isClearing = false;
+    let unsubscribeProducts = null;
 
     const norm = (s) => (s || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
     const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
@@ -606,17 +724,25 @@
       }
     };
 
-    // Real-time listener ke Firestore
-    renderFilters();
-    onSnapshot(productsCol, (snapshot) => {
-      allProducts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-      document.getElementById("statusText").textContent = `Terhubung • Total ${allProducts.length} menu di Firestore`;
-      renderTable();
-    }, (error) => {
-      document.getElementById("statusText").textContent = "Gagal terhubung ke Firestore";
-      document.getElementById("menuBody").innerHTML =
-        `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--red);">Error: ${error.message}</td></tr>`;
-    });
+    function startFirestoreListener() {
+      if (unsubscribeProducts) return;
+      renderFilters();
+      unsubscribeProducts = onSnapshot(productsCol, (snapshot) => {
+        allProducts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        document.getElementById("statusText").textContent = `Terhubung • Total ${allProducts.length} menu di Firestore`;
+        renderTable();
+      }, (error) => {
+        document.getElementById("statusText").textContent = "Gagal terhubung ke Firestore";
+        document.getElementById("menuBody").innerHTML =
+          `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--red);">Error: ${error.message}</td></tr>`;
+      });
+    }
+
+    if (sessionStorage.getItem(PIN_SESSION_KEY) === "1") {
+      unlockAdmin();
+    } else {
+      lockAdmin();
+    }
   </script>
 </body>
 </html>
