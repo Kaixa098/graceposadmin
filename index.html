@@ -28,7 +28,7 @@
   <!-- Aplikasi Utama -->
   <div id="adminApp">
     <header>
-      <div>
+      <div class="header-title">
         <h1>Kelola Menu & Stok • Bubur GRace</h1>
         <small id="statusText">Menghubungkan ke Firestore...</small>
       </div>
@@ -41,9 +41,9 @@
     </header>
 
     <div class="controls">
-      <div class="row-wrap" id="groupTabs"></div>
-      <div class="row-wrap" id="subChips"></div>
-      <div class="row-wrap">
+      <div class="row-wrap scroll-x" id="groupTabs"></div>
+      <div class="row-wrap scroll-x" id="subChips"></div>
+      <div class="row-wrap filter-row">
         <input type="text" id="searchInput" placeholder="Cari nama menu atau sub-kategori..." />
         <select id="statusFilter">
           <option value="all">Semua Stok</option>
@@ -59,7 +59,7 @@
           <span id="tableTitle">Memuat...</span>
           <span id="itemCount" style="color: var(--muted); font-size: 12px;">0 item</span>
         </div>
-        <div style="overflow-x: auto;">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -87,26 +87,28 @@
       <div class="modal">
         <h2 id="modalTitle">Tambah Menu Baru</h2>
         <input type="hidden" id="editDocId" />
-        <div class="field">
-          <label for="fieldGroup">Kelompok Utama</label>
-          <select id="fieldGroup"></select>
-        </div>
-        <div class="field">
-          <label for="fieldSub">Sub-Kategori</label>
-          <select id="fieldSub"></select>
-        </div>
-        <div class="field">
-          <label for="fieldName">Nama Menu</label>
-          <input type="text" id="fieldName" placeholder="Contoh: Ayam Goreng" />
-        </div>
-        <div class="field">
-          <label for="fieldPrice">Harga (Rp)</label>
-          <input type="number" id="fieldPrice" placeholder="25000" min="0" />
+        <div class="modal-grid">
+          <div class="field">
+            <label for="fieldGroup">Kelompok Utama</label>
+            <select id="fieldGroup"></select>
+          </div>
+          <div class="field">
+            <label for="fieldSub">Sub-Kategori</label>
+            <select id="fieldSub"></select>
+          </div>
+          <div class="field">
+            <label for="fieldName">Nama Menu</label>
+            <input type="text" id="fieldName" placeholder="Contoh: Ayam Goreng" />
+          </div>
+          <div class="field">
+            <label for="fieldPrice">Harga (Rp)</label>
+            <input type="number" id="fieldPrice" placeholder="25000" min="0" />
+          </div>
         </div>
 
         <!-- Pengaturan Pop-Up Varian -->
         <div class="variant-box">
-          <div class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
+          <div class="field toggle-field">
             <label for="fieldHasVariants" style="margin:0; color: var(--text);">Pop-Up Pilihan Varian saat Diklik</label>
             <label class="switch">
               <input type="checkbox" id="fieldHasVariants" />
@@ -141,19 +143,21 @@
             <div class="photo-controls">
               <input type="file" id="fieldPhotoFile" accept="image/*" />
               <input type="text" id="fieldPhotoUrl" placeholder="Atau tempel URL gambar (https://...)" />
-              <button type="button" class="btn-ghost" id="btnRemovePhoto" style="padding:5px 10px; font-size:12px;">
+              <button type="button" class="btn-ghost" id="btnRemovePhoto" style="padding:6px 10px; font-size:12px; align-self:flex-start;">
                 Hapus Foto
               </button>
             </div>
           </div>
         </div>
-        <div class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
+
+        <div class="field toggle-field">
           <label for="fieldAvailable" style="margin:0;">Stok Tersedia di Kasir</label>
           <label class="switch">
             <input type="checkbox" id="fieldAvailable" checked />
             <span class="slider"></span>
           </label>
         </div>
+
         <div class="modal-actions">
           <button type="button" class="btn-ghost" id="btnCancel">Batal</button>
           <button type="button" class="btn-blue" id="btnSave">Simpan</button>

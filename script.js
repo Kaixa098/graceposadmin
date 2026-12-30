@@ -350,26 +350,36 @@ function renderTable() {
     const safeSub = escapeHtml(`${showDupesOnly ? resolveGroup(p) + " • " : ""}${sub}`);
     const safeId = escapeHtml(p.id);
 
+    const badgesHtml = [
+      hasVar ? `<span class="badge badge-var">VARIAN: ${escapeHtml(variants.join(" / "))}</span>` : "",
+      !avail ? `<span class="badge badge-habis">HABIS</span>` : "",
+      isDupe ? `<span class="badge badge-dupe">DUPE</span>` : ""
+    ].filter(Boolean).join("");
+
     return `
       <tr class="${avail ? "" : "habis"}">
         <td>
-          ${imgSrc ? `<img class="thumb-img" src="${escapeHtml(imgSrc)}" alt="${safeName}" />` : ""}
-          <span class="menu-name" style="font-weight:700;">${safeName}</span>
-          ${hasVar ? `<span class="badge badge-var">VARIAN: ${escapeHtml(variants.join(" / "))}</span>` : ""}
-          ${!avail ? `<span class="badge badge-habis">HABIS</span>` : ""}
-          ${isDupe ? `<span class="badge badge-dupe">DUPE</span>` : ""}
+          <div class="menu-main">
+            ${imgSrc ? `<img class="thumb-img" src="${escapeHtml(imgSrc)}" alt="${safeName}" />` : ""}
+            <div class="menu-info">
+              <div class="menu-name" style="font-weight:700;">${safeName}</div>
+              ${badgesHtml ? `<div class="menu-badges">${badgesHtml}</div>` : ""}
+            </div>
+          </div>
         </td>
-        <td><span class="badge">${safeSub}</span></td>
-        <td style="text-align:right; font-weight:700;">${formatRp(p.price)}</td>
-        <td style="text-align:center;">
+        <td class="td-sub"><span class="badge">${safeSub}</span></td>
+        <td class="td-price">${formatRp(p.price)}</td>
+        <td class="td-stock">
           <label class="switch">
             <input type="checkbox" ${avail ? "checked" : ""} data-toggle="${safeId}" />
             <span class="slider"></span>
           </label>
         </td>
-        <td style="text-align:center; white-space:nowrap;">
-          <button type="button" class="btn-ghost" data-edit="${safeId}" style="padding:5px 9px; font-size:12px;">Edit</button>
-          <button type="button" class="btn-danger" data-del="${safeId}" style="padding:5px 9px; font-size:12px; margin-left:4px;">Hapus</button>
+        <td class="td-actions">
+          <div class="action-btns">
+            <button type="button" class="btn-ghost" data-edit="${safeId}">Edit</button>
+            <button type="button" class="btn-danger" data-del="${safeId}">Hapus</button>
+          </div>
         </td>
       </tr>
     `;
@@ -451,7 +461,6 @@ document.getElementById("btnClearAll").onclick = async () => {
   }
 };
 
-// Modal & Variant helpers
 const fieldGroup = document.getElementById("fieldGroup");
 const fieldSub = document.getElementById("fieldSub");
 const fieldHasVariants = document.getElementById("fieldHasVariants");

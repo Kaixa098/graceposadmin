@@ -15,10 +15,12 @@
   font-family: system-ui, -apple-system, sans-serif;
 }
 
+html,
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
+  overflow-x: hidden;
 }
 
 /* PIN Overlay */
@@ -38,7 +40,7 @@ body {
   width: 100%;
   max-width: 340px;
   border-radius: 16px;
-  padding: 26px 22px;
+  padding: 24px 20px;
   text-align: center;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
 }
@@ -83,6 +85,7 @@ body {
 
 #pinSubmit {
   width: 100%;
+  min-height: 44px;
   padding: 11px;
   font-size: 14px;
   background: var(--blue);
@@ -92,12 +95,13 @@ body {
 
 #adminApp {
   display: none;
+  min-width: 0;
 }
 
 header {
   background: var(--blue);
   color: #fff;
-  padding: 14px 20px;
+  padding: 14px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -105,14 +109,21 @@ header {
   gap: 10px;
 }
 
+.header-title {
+  min-width: 0;
+}
+
 header h1 {
   margin: 0;
-  font-size: 18px;
+  font-size: 17px;
+  line-height: 1.25;
 }
 
 header small {
-  opacity: 0.85;
+  opacity: 0.9;
   font-size: 12px;
+  display: block;
+  margin-top: 2px;
 }
 
 .header-actions {
@@ -124,10 +135,14 @@ header small {
 button {
   border: none;
   border-radius: 8px;
-  padding: 8px 14px;
+  padding: 8px 12px;
+  min-height: 38px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 button:disabled {
@@ -163,7 +178,7 @@ button:disabled {
 
 .controls {
   background: #fff;
-  padding: 14px 20px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -178,13 +193,16 @@ button:disabled {
 }
 
 .tab {
-  padding: 7px 14px;
+  padding: 7px 13px;
+  min-height: 36px;
   border-radius: 8px;
   background: #f8fafc;
   border: 1px solid var(--border);
   font-size: 12.5px;
   font-weight: 700;
   color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .tab.active {
@@ -194,13 +212,16 @@ button:disabled {
 }
 
 .chip {
-  padding: 5px 10px;
+  padding: 6px 10px;
+  min-height: 34px;
   border-radius: 7px;
   background: #f8fafc;
   border: 1px solid var(--border);
   font-size: 11.5px;
   font-weight: 600;
   color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .chip.active {
@@ -212,21 +233,30 @@ button:disabled {
 input[type="text"],
 input[type="number"],
 select {
-  padding: 8px 12px;
+  padding: 9px 12px;
+  min-height: 40px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
-  font-size: 13px;
+  font-size: 14px;
   background: #f8fafc;
   color: var(--text);
 }
 
+.filter-row {
+  gap: 8px;
+}
+
 #searchInput {
-  flex: 1;
-  min-width: 220px;
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+#statusFilter {
+  flex: 0 0 auto;
 }
 
 .container {
-  padding: 16px 20px 60px;
+  padding: 14px 16px 64px;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -243,9 +273,15 @@ select {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-weight: 700;
   font-size: 14px;
   border-bottom: 1px solid var(--border);
+}
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
 
 table {
@@ -270,23 +306,65 @@ td {
   vertical-align: middle;
 }
 
-tr.habis {
-  background: #fff5f5;
+.menu-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
-tr.habis .menu-name {
+.menu-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.menu-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.td-sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.td-price {
+  text-align: right;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.td-stock {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.td-actions {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.action-btns {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.habis .menu-name {
   text-decoration: line-through;
   color: var(--muted);
 }
 
 .thumb-img {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
   object-fit: cover;
-  vertical-align: middle;
-  margin-right: 8px;
+  flex-shrink: 0;
   border: 1px solid var(--border);
+  background: #f1f5f9;
 }
 
 .badge {
@@ -302,19 +380,16 @@ tr.habis .menu-name {
 .badge-habis {
   background: #fee2e2;
   color: var(--red);
-  margin-left: 6px;
 }
 
 .badge-dupe {
   background: #fef3c7;
   color: #b45309;
-  margin-left: 6px;
 }
 
 .badge-var {
   background: #e0f2fe;
   color: #0369a1;
-  margin-left: 6px;
 }
 
 .variant-box {
@@ -324,6 +399,13 @@ tr.habis .menu-name {
   padding: 10px 12px;
 }
 
+.toggle-field {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .preset-row {
   display: flex;
   gap: 6px;
@@ -331,7 +413,8 @@ tr.habis .menu-name {
 }
 
 .preset-btn {
-  padding: 5px 9px;
+  padding: 6px 10px;
+  min-height: 34px;
   font-size: 11.5px;
   border: 1px solid #cbd5e1;
 }
@@ -339,8 +422,9 @@ tr.habis .menu-name {
 .switch {
   position: relative;
   display: inline-block;
-  width: 40px;
-  height: 22px;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
 }
 
 .switch input {
@@ -354,15 +438,15 @@ tr.habis .menu-name {
   cursor: pointer;
   inset: 0;
   background: #fca5a5;
-  border-radius: 22px;
+  border-radius: 24px;
   transition: 0.2s;
 }
 
 .slider:before {
   position: absolute;
   content: "";
-  height: 16px;
-  width: 16px;
+  height: 18px;
+  width: 18px;
   left: 3px;
   bottom: 3px;
   background: #fff;
@@ -375,7 +459,7 @@ input:checked + .slider {
 }
 
 input:checked + .slider:before {
-  transform: translateX(18px);
+  transform: translateX(20px);
 }
 
 .modal-backdrop {
@@ -385,7 +469,7 @@ input:checked + .slider:before {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
   z-index: 50;
 }
 
@@ -396,25 +480,32 @@ input:checked + .slider:before {
 .modal {
   background: #fff;
   width: 100%;
-  max-width: 440px;
+  max-width: 520px;
   border-radius: 14px;
-  padding: 20px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  max-height: 92vh;
+  max-height: 92dvh;
   overflow-y: auto;
 }
 
 .modal h2 {
-  margin: 0 0 4px;
+  margin: 0 0 2px;
   font-size: 17px;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
 .field label {
@@ -425,22 +516,24 @@ input:checked + .slider:before {
 
 .photo-box {
   display: flex;
+  flex-direction: column;
   gap: 10px;
-  align-items: center;
+  align-items: stretch;
   background: #f8fafc;
   border: 1px dashed #cbd5e1;
   border-radius: 10px;
-  padding: 8px;
+  padding: 10px;
 }
 
 .photo-box img,
 .photo-placeholder {
-  width: 68px;
-  height: 68px;
+  width: 72px;
+  height: 72px;
   border-radius: 8px;
   object-fit: cover;
   flex-shrink: 0;
   background: #e2e8f0;
+  align-self: center;
 }
 
 .photo-placeholder {
@@ -456,26 +549,31 @@ input:checked + .slider:before {
 .photo-controls {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   flex: 1;
   min-width: 0;
 }
 
 .photo-controls input[type="file"] {
-  font-size: 11.5px;
+  font-size: 12px;
+  width: 100%;
 }
 
 .modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 #toast {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center;
   background: var(--text);
   color: #fff;
   padding: 10px 16px;
@@ -484,4 +582,148 @@ input:checked + .slider:before {
   font-weight: 600;
   display: none;
   z-index: 100;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+}
+
+/* Layar HP (<= 767px): ubah tabel jadi tampilan kartu */
+@media (max-width: 767px) {
+  .scroll-x {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .scroll-x::-webkit-scrollbar {
+    display: none;
+  }
+
+  .header-actions {
+    width: 100%;
+  }
+
+  .header-actions button {
+    flex: 1 1 calc(50% - 4px);
+    font-size: 12px;
+    padding: 8px 10px;
+  }
+
+  #btnAdd {
+    flex: 1 1 100%;
+  }
+
+  #statusFilter {
+    width: 100%;
+  }
+
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  table,
+  thead,
+  tbody,
+  th,
+  td,
+  tr {
+    display: block;
+    width: 100%;
+  }
+
+  thead {
+    display: none;
+  }
+
+  tbody tr {
+    margin: 10px 12px;
+    width: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: #fff;
+  }
+
+  tbody tr.habis {
+    background: #fff5f5;
+  }
+
+  tbody td {
+    border: none;
+    padding: 0;
+  }
+
+  .td-sub {
+    margin-top: 8px;
+  }
+
+  .td-price {
+    text-align: left;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--blue-dark);
+  }
+
+  .td-stock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .td-stock::before {
+    content: "Stok Tersedia";
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .td-actions {
+    margin-top: 10px;
+    text-align: left;
+  }
+
+  .action-btns {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .action-btns button {
+    flex: 1;
+    min-height: 38px;
+  }
+
+  .modal-actions button {
+    flex: 1;
+    min-height: 42px;
+  }
+}
+
+/* Tablet & Desktop (>= 600px untuk form modal & preview foto) */
+@media (min-width: 600px) {
+  .modal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .photo-box {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .photo-box img,
+  .photo-placeholder {
+    align-self: auto;
+  }
+
+  #toast {
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    margin: 0;
+    text-align: left;
+  }
 }
