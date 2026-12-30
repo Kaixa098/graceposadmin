@@ -97,12 +97,42 @@
         </div>
         <div class="field">
           <label for="fieldName">Nama Menu</label>
-          <input type="text" id="fieldName" placeholder="Contoh: Bubur Ayam Biasa" />
+          <input type="text" id="fieldName" placeholder="Contoh: Ayam Goreng" />
         </div>
         <div class="field">
           <label for="fieldPrice">Harga (Rp)</label>
           <input type="number" id="fieldPrice" placeholder="25000" min="0" />
         </div>
+
+        <!-- Pengaturan Pop-Up Varian -->
+        <div class="variant-box">
+          <div class="field" style="flex-direction: row; align-items: center; justify-content: space-between;">
+            <label for="fieldHasVariants" style="margin:0; color: var(--text);">Pop-Up Pilihan Varian saat Diklik</label>
+            <label class="switch">
+              <input type="checkbox" id="fieldHasVariants" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div id="variantConfigFields" style="display:none; flex-direction:column; gap:8px; margin-top:8px;">
+            <div class="preset-row">
+              <button type="button" class="btn-ghost preset-btn" data-label="Bagian Ayam" data-opts="Ayam Dada, Ayam Paha">
+                + Ayam Dada / Ayam Paha
+              </button>
+              <button type="button" class="btn-ghost preset-btn" data-label="Minuman" data-opts="Sari Kacang Ijo, Susu Kacang Kedelai, Thai Tea, Jeruk Murni">
+                + Pilihan Minuman
+              </button>
+            </div>
+            <div class="field">
+              <label for="fieldVariantLabel">Judul Pop-Up / Label Varian</label>
+              <input type="text" id="fieldVariantLabel" placeholder="Contoh: Bagian Ayam" />
+            </div>
+            <div class="field">
+              <label for="fieldVariantOptions">Pilihan Varian (pisahkan dengan koma)</label>
+              <input type="text" id="fieldVariantOptions" placeholder="Contoh: Ayam Dada, Ayam Paha" />
+            </div>
+          </div>
+        </div>
+
         <div class="field">
           <label>Foto Menu (Upload dari Perangkat atau Link URL)</label>
           <div class="photo-box">

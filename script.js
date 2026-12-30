@@ -145,6 +145,21 @@ function toStoredCategory(group, sub) {
   return clean;
 }
 
+function parseVariantOptions(raw) {
+  const list = Array.isArray(raw) ? raw : (raw || "").toString().split(",");
+  const seen = new Set();
+  const result = [];
+  list.forEach((v) => {
+    const clean = v.toString().replace(/\s+/g, " ").trim();
+    const key = clean.toLowerCase();
+    if (clean && !seen.has(key)) {
+      seen.add(key);
+      result.push(clean);
+    }
+  });
+  return result;
+}
+
 function resolveImageSrc(item) {
   if (item && typeof item.imageBase64 === "string" && item.imageBase64.startsWith("data:image/")) {
     return item.imageBase64;
@@ -328,6 +343,8 @@ function renderTable() {
     const avail = p.isAvailable !== false;
     const sub = resolveSub(p);
     const isDupe = dupeIds.has(p.id);
+    const variants = parseVariantOptions(p.variantOptions);
+    const hasVar = Boolean(p.hasVariants) && variants.length > 0;
     const imgSrc = resolveImageSrc(p);
     const safeName = escapeHtml(p.name || "-");
     const safeSub = escapeHtml(`${showDupesOnly ? resolveGroup(p) + " • " : ""}${sub}`);
@@ -338,6 +355,7 @@ function renderTable() {
         <td>
           ${imgSrc ? `<img class="thumb-img" src="${escapeHtml(imgSrc)}" alt="${safeName}" />` : ""}
           <span class="menu-name" style="font-weight:700;">${safeName}</span>
+          ${hasVar ? `<span class="badge badge-var">VARIAN: ${escapeHtml(variants.join(" / "))}</span>` : ""}
           ${!avail ? `<span class="badge badge-habis">HABIS</span>` : ""}
           ${isDupe ? `<span class="badge badge-dupe">DUPE</span>` : ""}
         </td>
@@ -433,9 +451,28 @@ document.getElementById("btnClearAll").onclick = async () => {
   }
 };
 
-// Modal helpers
+// Modal & Variant helpers
 const fieldGroup = document.getElementById("fieldGroup");
 const fieldSub = document.getElementById("fieldSub");
+const fieldHasVariants = document.getElementById("fieldHasVariants");
+const variantConfigFields = document.getElementById("variantConfigFields");
+const fieldVariantLabel = document.getElementById("fieldVariantLabel");
+const fieldVariantOptions = document.getElementById("fieldVariantOptions");
+
+function syncVariantVisibility() {
+  variantConfigFields.style.display = fieldHasVariants.checked ? "flex" : "none";
+}
+
+fieldHasVariants.onchange = syncVariantVisibility;
+
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.onclick = () => {
+    fieldHasVariants.checked = true;
+    syncVariantVisibility();
+    fieldVariantLabel.value = btn.dataset.label || "";
+    fieldVariantOptions.value = btn.dataset.opts || "";
+  };
+});
 
 fieldGroup.innerHTML = MAIN_GROUPS.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
 function populateSubs(group, currentSub = "") {
@@ -453,6 +490,13 @@ function openModal(item = null) {
   populateSubs(grp, item ? resolveSub(item) : (selectedSub || ""));
   document.getElementById("fieldName").value = item ? (item.name || "") : "";
   document.getElementById("fieldPrice").value = item ? (item.price || 0) : "";
+
+  const existingVariants = parseVariantOptions(item?.variantOptions);
+  const hasVar = Boolean(item?.hasVariants) || existingVariants.length > 0;
+  fieldHasVariants.checked = hasVar;
+  fieldVariantLabel.value = item?.variantLabel || "Bagian Ayam";
+  fieldVariantOptions.value = existingVariants.join(", ");
+  syncVariantVisibility();
 
   const existingUrl = item ? (item.imageUrl || item.image || "").toString() : "";
   const existingBase64 = item && typeof item.imageBase64 === "string" ? item.imageBase64 : "";
@@ -485,11 +529,19 @@ document.getElementById("btnSave").onclick = async () => {
   const subCategory = fieldSub.value;
   const name = document.getElementById("fieldName").value.trim();
   const price = Number(document.getElementById("fieldPrice").value);
+  const hasVariants = fieldHasVariants.checked;
+  const variantLabel = fieldVariantLabel.value.trim() || "Varian";
+  const variantOptions = hasVariants ? parseVariantOptions(fieldVariantOptions.value) : [];
   const imageUrl = document.getElementById("fieldPhotoUrl").value.trim();
   const isAvailable = document.getElementById("fieldAvailable").checked;
 
   if (!name || !price || price <= 0) {
     toast("Nama dan harga harus diisi dengan benar!", "#ef4444");
+    return;
+  }
+
+  if (hasVariants && variantOptions.length === 0) {
+    toast("Isi minimal 1 pilihan varian (contoh: Ayam Dada, Ayam Paha)!", "#ef4444");
     return;
   }
 
@@ -504,6 +556,9 @@ document.getElementById("btnSave").onclick = async () => {
     group,
     subCategory,
     category: toStoredCategory(group, subCategory),
+    hasVariants,
+    variantLabel: hasVariants ? variantLabel : "",
+    variantOptions,
     imageUrl,
     imageBase64: imageUrl ? "" : currentImageBase64,
     isAvailable,
