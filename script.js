@@ -1,7 +1,15 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, getDocs, onSnapshot, addDoc, updateDoc, deleteDoc,
-  doc, writeBatch, serverTimestamp
+  getFirestore,
+  collection,
+  getDocs,
+  onSnapshot,
+  addDoc,
+  updateDoc,
+  deleteDoc,
+  doc,
+  writeBatch,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const ADMIN_PIN = "bubur123";
@@ -13,6 +21,7 @@ const pinInput = document.getElementById("pinInput");
 const pinError = document.getElementById("pinError");
 const pinSubmit = document.getElementById("pinSubmit");
 const btnLock = document.getElementById("btnLock");
+const modal = document.getElementById("modalBackdrop");
 
 function unlockAdmin() {
   sessionStorage.setItem(PIN_SESSION_KEY, "1");
@@ -25,6 +34,7 @@ function unlockAdmin() {
 
 function lockAdmin() {
   sessionStorage.removeItem(PIN_SESSION_KEY);
+  modal.classList.remove("open");
   adminApp.style.display = "none";
   pinOverlay.style.display = "flex";
   pinError.textContent = "";
@@ -90,6 +100,27 @@ let currentImageBase64 = "";
 const norm = (s) => (s || "").toString().toLowerCase().replace(/\s+/g, " ").trim();
 const formatRp = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
 
+function escapeHtml(str) {
+  return (str ?? "")
+    .toString()
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function isSafeImageSrc(src) {
+  if (!src) return false;
+  if (src.startsWith("data:image/")) return true;
+  try {
+    const parsed = new URL(src, window.location.origin);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function resolveGroup(item) {
   const g = (item.group || item.topGroup || "").toString().trim();
   if (MAIN_GROUPS.includes(g)) return g;
@@ -119,7 +150,7 @@ function resolveImageSrc(item) {
     return item.imageBase64;
   }
   const url = item ? (item.imageUrl || item.image || "").toString().trim() : "";
-  return url;
+  return isSafeImageSrc(url) ? url : "";
 }
 
 function compressFileToBase64(file, maxSize = 600, quality = 0.72) {
@@ -155,7 +186,8 @@ function updatePhotoPreview() {
   const preview = document.getElementById("fieldPhotoPreview");
   const placeholder = document.getElementById("fieldPhotoPlaceholder");
   const urlInput = document.getElementById("fieldPhotoUrl").value.trim();
-  const src = currentImageBase64 || urlInput;
+  const rawSrc = currentImageBase64 || urlInput;
+  const src = isSafeImageSrc(rawSrc) ? rawSrc : "";
 
   if (src) {
     preview.src = src;
@@ -221,7 +253,7 @@ function getDuplicateIds(items) {
 function renderFilters() {
   const groupTabs = document.getElementById("groupTabs");
   groupTabs.innerHTML = MAIN_GROUPS.map(
-    (g) => `<button class="tab ${g === selectedGroup && !showDupesOnly ? "active" : ""}" data-group="${g}">${g}</button>`
+    (g) => `<button type="button" class="tab ${g === selectedGroup && !showDupesOnly ? "active" : ""}" data-group="${escapeHtml(g)}">${escapeHtml(g)}</button>`
   ).join("");
   groupTabs.querySelectorAll("button").forEach((btn) => {
     btn.onclick = () => {
@@ -236,8 +268,8 @@ function renderFilters() {
   const subChips = document.getElementById("subChips");
   const subs = SUB_CATEGORIES[selectedGroup] || [];
   subChips.innerHTML =
-    `<button class="chip ${selectedSub === null ? "active" : ""}" data-sub="">Semua Sub</button>` +
-    subs.map((s) => `<button class="chip ${selectedSub === s ? "active" : ""}" data-sub="${s}">${s}</button>`).join("");
+    `<button type="button" class="chip ${selectedSub === null ? "active" : ""}" data-sub="">Semua Sub</button>` +
+    subs.map((s) => `<button type="button" class="chip ${selectedSub === s ? "active" : ""}" data-sub="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join("");
   subChips.querySelectorAll("button").forEach((btn) => {
     btn.onclick = () => {
       selectedSub = btn.dataset.sub || null;
@@ -297,25 +329,29 @@ function renderTable() {
     const sub = resolveSub(p);
     const isDupe = dupeIds.has(p.id);
     const imgSrc = resolveImageSrc(p);
+    const safeName = escapeHtml(p.name || "-");
+    const safeSub = escapeHtml(`${showDupesOnly ? resolveGroup(p) + " • " : ""}${sub}`);
+    const safeId = escapeHtml(p.id);
+
     return `
       <tr class="${avail ? "" : "habis"}">
         <td>
-          ${imgSrc ? `<img class="thumb-img" src="${imgSrc}" alt="${p.name || ""}" />` : ""}
-          <span class="menu-name" style="font-weight:700;">${p.name || "-"}</span>
+          ${imgSrc ? `<img class="thumb-img" src="${escapeHtml(imgSrc)}" alt="${safeName}" />` : ""}
+          <span class="menu-name" style="font-weight:700;">${safeName}</span>
           ${!avail ? `<span class="badge badge-habis">HABIS</span>` : ""}
           ${isDupe ? `<span class="badge badge-dupe">DUPE</span>` : ""}
         </td>
-        <td><span class="badge">${showDupesOnly ? resolveGroup(p) + " • " : ""}${sub}</span></td>
+        <td><span class="badge">${safeSub}</span></td>
         <td style="text-align:right; font-weight:700;">${formatRp(p.price)}</td>
         <td style="text-align:center;">
           <label class="switch">
-            <input type="checkbox" ${avail ? "checked" : ""} data-toggle="${p.id}" />
+            <input type="checkbox" ${avail ? "checked" : ""} data-toggle="${safeId}" />
             <span class="slider"></span>
           </label>
         </td>
         <td style="text-align:center; white-space:nowrap;">
-          <button class="btn-ghost" data-edit="${p.id}" style="padding:5px 9px; font-size:12px;">Edit</button>
-          <button class="btn-danger" data-del="${p.id}" style="padding:5px 9px; font-size:12px; margin-left:4px;">Hapus</button>
+          <button type="button" class="btn-ghost" data-edit="${safeId}" style="padding:5px 9px; font-size:12px;">Edit</button>
+          <button type="button" class="btn-danger" data-del="${safeId}" style="padding:5px 9px; font-size:12px; margin-left:4px;">Hapus</button>
         </td>
       </tr>
     `;
@@ -398,14 +434,13 @@ document.getElementById("btnClearAll").onclick = async () => {
 };
 
 // Modal helpers
-const modal = document.getElementById("modalBackdrop");
 const fieldGroup = document.getElementById("fieldGroup");
 const fieldSub = document.getElementById("fieldSub");
 
-fieldGroup.innerHTML = MAIN_GROUPS.map((g) => `<option value="${g}">${g}</option>`).join("");
+fieldGroup.innerHTML = MAIN_GROUPS.map((g) => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
 function populateSubs(group, currentSub = "") {
   const subs = SUB_CATEGORIES[group] || [];
-  fieldSub.innerHTML = subs.map((s) => `<option value="${s}">${s}</option>`).join("");
+  fieldSub.innerHTML = subs.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
   if (subs.includes(currentSub)) fieldSub.value = currentSub;
 }
 fieldGroup.onchange = () => populateSubs(fieldGroup.value);
@@ -432,6 +467,10 @@ function openModal(item = null) {
 
 document.getElementById("btnAdd").onclick = () => openModal(null);
 document.getElementById("btnCancel").onclick = () => modal.classList.remove("open");
+modal.addEventListener("click", (e) => {
+  if (e.target === modal) modal.classList.remove("open");
+});
+
 document.getElementById("btnToggleDupe").onclick = () => {
   showDupesOnly = !showDupesOnly;
   renderFilters();
@@ -451,6 +490,11 @@ document.getElementById("btnSave").onclick = async () => {
 
   if (!name || !price || price <= 0) {
     toast("Nama dan harga harus diisi dengan benar!", "#ef4444");
+    return;
+  }
+
+  if (imageUrl && !isSafeImageSrc(imageUrl)) {
+    toast("URL gambar harus diawali http:// atau https://", "#ef4444");
     return;
   }
 
@@ -495,7 +539,7 @@ function startFirestoreListener() {
   }, (error) => {
     document.getElementById("statusText").textContent = "Gagal terhubung ke Firestore";
     document.getElementById("menuBody").innerHTML =
-      `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--red);">Error: ${error.message}</td></tr>`;
+      `<tr><td colspan="5" style="text-align:center; padding:24px; color:var(--red);">Error: ${escapeHtml(error.message)}</td></tr>`;
   });
 }
 
